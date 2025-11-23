@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動英語城市: City B Adventure</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+
+        /* 導航欄 */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #ddd;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .section {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 模塊 1: 單字卡 Vocabulary --- */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .vocab-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            background: #fff;
+        }
+
+        .vocab-card:hover {
+            transform: scale(1.05);
+            border-color: var(--secondary-color);
+            background-color: #e3f2fd;
+        }
+
+        .vocab-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .vocab-word {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .speaker-icon {
+            color: var(--secondary-color);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* --- 模塊 2: 文法地圖 Grammar Map --- */
+        .city-map {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 70%, #7cfc00 70%, #7cfc00 100%);
+            height: 250px;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .building {
+            width: 80px;
+            height: 100px;
+            background-color: #fff;
+            border: 2px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+        }
+
+        .building:hover {
+            background-color: yellow;
+        }
+
+        .building span {
+            font-size: 30px;
+        }
+        .building p {
+            font-size: 12px;
+            margin: 5px 0 0 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .grammar-panel {
+            background-color: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .dialogue-box {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .highlight {
+            color: var(--secondary-color);
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* --- 模塊 3: 故事閱讀 Story --- */
+        .story-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comic-panel {
+            display: flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .character {
+            width: 60px;
+            height: 60px;
+            background-color: #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-right: 15px;
+            border: 2px solid #333;
+        }
+
+        .bubble {
+            position: relative;
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        .bubble:hover {
+            background-color: #e8f5e9;
+        }
+        .bubble::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            border: 10px solid transparent;
+            border-right-color: #333;
+            border-left: 0;
+            margin-top: -10px;
+        }
+
+        /* --- 模塊 4: 測驗 Quiz --- */
+        .quiz-question {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            text-align: left;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .option-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #721c24;
+            color: #721c24;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>🏙️ City B Learning Adventure</h1>
+    <p>互動式英語學習：單字、文法與閱讀</p>
+
+    <div class="nav-tabs">
+        <button class="nav-btn active" onclick="showSection('vocab')">1. Vocabulary</button>
+        <button class="nav-btn" onclick="showSection('grammar')">2. Grammar & Map</button>
+        <button class="nav-btn" onclick="showSection('story')">3. Story Time</button>
+        <button class="nav-btn" onclick="showSection('quiz')">4. Mini Quiz</button>
+    </div>
+
+    <div id="vocab" class="section active">
+        <h2>🔊 Listen & Learn (點擊單字聽發音)</h2>
+        <div class="vocab-grid" id="vocabGrid">
+            </div>
+    </div>
+
+    <div id="grammar" class="section">
+        <h2>🗺️ Exploring the City (方位練習)</h2>
+        <p>點擊建築物，學習如何詢問與回答位置。</p>
+        
+        <div class="city-map">
+            <div class="building" onclick="interactBuilding('Fire Station', 'near the Bank')">
+                <span>🚒</span><p>Fire Station</p>
+            </div>
+            <div class="building" onclick="interactBuilding('Bank', 'between Fire Station and Cake Shop')">
+                <span>🏦</span><p>Bank</p>
+            </div>
+             <div class="building" onclick="interactBuilding('Cake Shop', 'next to the Bank')">
+                <span>🍰</span><p>Cake Shop</p>
+            </div>
+            <div class="building" onclick="interactBuilding('Cinema', 'behind the Park')">
+                <span>🎬</span><p>Cinema</p>
+            </div>
+            <div class="building" onclick="interactBuilding('Clinic', 'near the Cinema')">
+                <span>🏥</span><p>Clinic</p>
+            </div>
+        </div>
+
+        <div class="grammar-panel">
+            <div id="grammar-dialogue" class="dialogue-box">
+                請點擊上方的建築物...
+            </div>
+            <button onclick="playCurrentDialogue()" style="padding:5px 10px; cursor:pointer;">🔊 播放對話</button>
+        </div>
+        
+        <div style="margin-top:20px; font-size: 0.9em; color:#666;">
+            <strong>Grammar Focus:</strong> <br>
+            Q: <em>Where is the [Place]?</em><br>
+            A: <em>It is <span class="highlight">near / behind / next to</span> the [Place].</em>
+        </div>
+    </div>
+
+    <div id="story" class="section">
+        <h2>📖 Comic Strip: "I am Hungry"</h2>
+        <p>點擊對話氣泡聽故事。</p>
+        
+        <div class="story-container">
+            <div class="comic-panel">
+                <div class="character" style="background:#ffcc80;">👦</div>
+                <div class="bubble" onclick="speak('I am hungry. Can we go to a restaurant?')">
+                    I am <strong>hungry</strong>. Can we go to a restaurant? 🔊
+                </div>
+            </div>
+            <div class="comic-panel" style="justify-content: flex-end;">
+                <div class="bubble" onclick="speak('Sure. I am hungry too.')">
+                    Sure. I am <strong>hungry</strong> too. 🔊
+                </div>
+                 <div class="character" style="background:#90caf9; margin-right:0; margin-left:15px;">🧢</div>
+            </div>
+
+            <div class="comic-panel">
+                <div class="character" style="background:#ffcc80;">👦</div>
+                <div class="bubble" onclick="speak('Excuse me, is there a restaurant near here?')">
+                    Excuse me, <strong>is there</strong> a restaurant near here? 🔊
+                </div>
+            </div>
+            <div class="comic-panel" style="justify-content: flex-end;">
+                 <div class="bubble" onclick="speak('No, there is not.')">
+                    No, there <strong>is not</strong>. 🔊
+                </div>
+                <div class="character" style="background:#ef9a9a; margin-right:0; margin-left:15px;">👩</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz" class="section">
+        <h2>❓ Interactive Quiz</h2>
+        
+        <div class="quiz-item">
+            <p class="quiz-question">1. Look at the map. Where is the Cake Shop?</p>
+            <div style="text-align:center; margin-bottom:10px;">
+                <span style="font-size:50px;">🍰</span> ⬅️❓➡️ <span style="font-size:50px;">🏦</span>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="checkAnswer(this, false)">A. It is in the park.</button>
+                <button class="option-btn" onclick="checkAnswer(this, true)">B. It is next to the bank.</button>
+                <button class="option-btn" onclick="checkAnswer(this, false)">C. It is behind the cinema.</button>
+            </div>
+            <div class="feedback"></div>
+        </div>
+
+        <hr style="margin: 20px 0;">
+
+        <div class="quiz-item">
+            <p class="quiz-question">2. Is there a Cinema in the picture?</p>
+             <div style="text-align:center; margin-bottom:10px;">
+                (Picture of a Cinema) 🎬
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="checkAnswer(this, true)">A. Yes, there is.</button>
+                <button class="option-btn" onclick="checkAnswer(this, false)">B. No, there is not.</button>
+            </div>
+            <div class="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Data: Vocabulary List derived from Image 1
+        const vocabList = [
+            { word: 'Bank', icon: '🏦', pinyin: 'bæŋk' },
+            { word: 'Cake Shop', icon: '🍰', pinyin: 'keɪk ʃɑp' },
+            { word: 'Cinema', icon: '🎬', pinyin: 'ˈsɪnəmə' },
+            { word: 'Clinic', icon: '🏥', pinyin: 'ˈklɪnɪk' },
+            { word: 'Fire Station', icon: '🚒', pinyin: 'faɪər ˈsteɪʃən' },
+            { word: 'Park', icon: '🌳', pinyin: 'pɑrk' },
+            { word: 'Police Station', icon: '👮', pinyin: 'pəˈlis ˈsteɪʃən' },
+            { word: 'Post Office', icon: '✉️', pinyin: 'poʊst ˈɔfɪs' },
+            { word: 'Restaurant', icon: '🍽️', pinyin: 'ˈrɛstərənt' },
+            { word: 'Supermarket', icon: '🛒', pinyin: 'ˈsupərˌmɑrkɪt' }
+        ];
+
+        // 2. Initialization
+        window.onload = function() {
+            renderVocab();
+        };
+
+        // 3. Tab Switching Logic
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Find button that triggers this and add active class (simple implementation)
+            const btns = document.querySelectorAll('.nav-btn');
+            if(id === 'vocab') btns[0].classList.add('active');
+            if(id === 'grammar') btns[1].classList.add('active');
+            if(id === 'story') btns[2].classList.add('active');
+            if(id === 'quiz') btns[3].classList.add('active');
+        }
+
+        // 4. TTS Function (Web Speech API) - American English
+        function speak(text) {
+            // Cancel previous speech to avoid overlap
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // Set to American English
+            utterance.rate = 0.9; // Slightly slower for students
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 5. Render Vocabulary Grid
+        function renderVocab() {
+            const grid = document.getElementById('vocabGrid');
+            vocabList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'vocab-card';
+                card.onclick = () => speak(item.word);
+                card.innerHTML = `
+                    <span class="vocab-icon">${item.icon}</span>
+                    <div class="vocab-word">${item.word}</div>
+                    <div style="font-size:12px; color:#888;">/${item.pinyin}/</div>
+                    <div class="speaker-icon">🔈 Click to listen</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 6. Grammar Interaction
+        let currentDialogueText = "";
+
+        function interactBuilding(building, locationDesc) {
+            const dialogueBox = document.getElementById('grammar-dialogue');
+            
+            const question = `Where is the ${building}?`;
+            const answer = `It is ${locationDesc}.`;
+            
+            currentDialogueText = question + " " + answer;
+            
+            dialogueBox.innerHTML = `
+                <p><strong>A:</strong> ${question}</p>
+                <p><strong>B:</strong> <span class="highlight">${answer}</span></p>
+            `;
+            
+            speak(currentDialogueText);
+        }
+
+        function playCurrentDialogue() {
+            if(currentDialogueText) {
+                speak(currentDialogueText);
+            } else {
+                alert("請先點擊一個建築物！");
+            }
+        }
+
+        // 7. Quiz Logic
+        function checkAnswer(btn, isCorrect) {
+            const parent = btn.parentElement;
+            const feedback = parent.nextElementSibling;
+            
+            // Reset styles in this group
+            const siblings = parent.querySelectorAll('.option-btn');
+            siblings.forEach(s => {
+                s.classList.remove('correct', 'wrong');
+                s.disabled = true; // Disable after selection
+            });
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                feedback.style.color = 'green';
+                feedback.innerText = "🎉 Correct! Great job.";
+                speak("Correct!");
+            } else {
+                btn.classList.add('wrong');
+                feedback.style.color = 'red';
+                feedback.innerText = "❌ Oops, try again later.";
+                speak("Try again.");
+            }
+        }
+    </script>
+</body>
+</html>
